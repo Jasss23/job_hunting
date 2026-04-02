@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% set active_tab = "today" %}
+
+{% block title %}Calibration{% endblock %}
+
+{% block content %}
+<article class="panel">
+  <h2>Quick Calibration</h2>
+  <p class="lead">
+    Rate your familiarity in each area so the coach can <span class="k">pick the right difficulty</span> for you.
+  </p>
+
+  <form method="post" action="/calibrate" class="calibrate-grid">
+    {% for category in categories %}
+    <div class="calibrate-category">
+      <h3>{{ category }}</h3>
+      <div class="radio-group">
+        <div class="radio-option">
+          <input type="radio" id="{{ category }}-1" name="{{ category }}" value="1" required>
+          <label for="{{ category }}-1">Beginner</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" id="{{ category }}-2" name="{{ category }}" value="2">
+          <label for="{{ category }}-2">Intermediate</label>
+        </div>
+        <div class="radio-option">
+          <input type="radio" id="{{ category }}-3" name="{{ category }}" value="3">
+          <label for="{{ category }}-3">Advanced</label>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="cta" style="justify-self: start;">Save &amp; Start Coaching</button>
+  </form>
+</article>
+{% endblock %}

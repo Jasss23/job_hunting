@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% set active_tab = "today" %}
+
+{% block title %}Today Coach Session{% endblock %}
+
+{% block content %}
+
+{# ── No active session: start one ──────────────────────────────────── #}
+{% if not session %}
+<article class="panel">
+  <div class="empty-state">
+    <h2>Ready to practice</h2>
+    <p>Start a focused session: one OA problem + one AI/MLE scenario. Takes 30-60 minutes.</p>
+    <form method="post" action="/session/start">
+      <button type="submit" class="cta">Start Coach Session</button>
+    </form>
+  </div>
+</article>
+
+{# ── OA step ───────────────────────────────────────────────────────── #}
+{% elif session.status == 'started' and oa_question %}
+<article class="panel">
+  <h2>Today Coach Session</h2>
+  <p class="coach-prompt">
+    Today target: <span class="k">solve one OA problem</span>, then <span class="k-warn">defend one tradeoff</span>.
+  </p>
+  <p class="lead">
+    Focus on <span class="k">correctness first</span>, then optimize. Close with a <span class="k-ok">clean explanation</span>.
+  </p>
+
+  <div class="lane-strip">
+    <div class="lane active">
+      <span><span class="k">OA</span> — current step</span>
+      <code>OA</code>
+    </div>
+    <div class="lane">
+      <span><span class="muted">SA</span> — up next</span>
+      <code>SA</code>
+    </div>
+  </div>
+
+  <div class="problem-desc">
+    <div class="item-head">
+      <h3>{{ oa_question.title }}</h3>
+      <span class="badge">{{ oa_question.difficulty | capitalize }}</span>
+    </div>
+    <p style="margin-top: 12px;">{{ oa_question.description }}</p>
+    {% for ex in oa_question.examples %}
+    <div class="example">
+      <div><strong>Input:</strong> {{ ex.input }}</div>
+      <div><strong>Output:</strong> {{ ex.output }}</div>
+      {% if ex.explanation %}<div><strong>Explanation:</strong> {{ ex.explanation }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    {% for hint in oa_question.hints %}
+    <div class="hint">{{ hint }}</div>
+    {% endfor %}
+  </div>
+
+  <form method="post" action="/session/{{ session.id }}/submit-oa">
+    <div class="form-group">
+      <label for="oa-answer">Your approach &amp; code</label>
+      <textarea id="oa-answer" name="answer" placeholder="Describe your approach, then write your solution..." required></textarea>
+      <button type="submit" class="cta">Submit OA Answer</button>
+    </div>
+  </form>
+</article>
+
+{# ── Scenario step ─────────────────────────────────────────────────── #}
+{% elif session.status == 'oa_evaluated' and scenario %}
+<article class="panel">
+  <h2>Today Coach Session</h2>
+  <p class="coach-prompt">
+    OA done. Now <span class="k-warn">defend a real-world tradeoff</span>.
+  </p>
+
+  <div class="lane-strip">
+    <div class="lane">
+      <span><span class="k-ok">OA</span> — completed</span>
+      <code>OA</code>
+    </div>
+    <div class="lane active">
+      <span><span class="k-warn">SA</span> — current step</span>
+      <code>SA</code>
+    </div>
+  </div>
+
+  {% if oa_eval %}
+  <div class="item" style="margin-bottom: var(--gap-3);">
+    <div class="item-head">
+      <h3>OA Result</h3>
+      <span class="badge">Score: {{ "%.0f" | format(oa_eval.score * 100) }}%</span>
+    </div>
+    <p class="target"><span class="k">Approach:</span> {{ oa_eval.approach_quality }}</p>
+    <p class="target"><span class="k-ok">Correctness:</span> {{ oa_eval.correctness }}</p>
+    <p class="target"><span class="muted">{{ oa_eval.feedback }}</span></p>
+  </div>
+  {% endif %}
+
+  <div class="problem-desc">
+    <div class="item-head">
+      <h3>{{ scenario.title }}</h3>
+      <span class="badge">{{ scenario.category | replace('_', ' ') | capitalize }}</span>
+    </div>
+    <p style="margin-top: 12px;">{{ scenario.description }}</p>
+  </div>
+
+  <form method="post" action="/session/{{ session.id }}/submit-scenario">
+    <div class="form-group">
+      <label for="scenario-answer">Your response</label>
+      <textarea id="scenario-answer" name="answer" placeholder="Structure your response: problem framing, tradeoffs, production constraints, and verification plan..." required style="min-height: 240px;"></textarea>
+      <button type="submit" class="cta">Submit Scenario Response</button>
+    </div>
+  </form>
+</article>
+
+{# ── Session complete, show quick summary ──────────────────────────── #}
+{% elif session.status == 'completed' %}
+<article class="panel">
+  <div class="empty-state">
+    <h2>Session complete</h2>
+    <p>Your review with action items and gap analysis is ready.</p>
+    <a href="/review/{{ session.id }}" class="cta">View Session Review</a>
+    <form method="post" action="/session/start" style="margin-top: var(--gap-2);">
+      <button type="submit" class="cta cta-secondary">Start Another Session</button>
+    </form>
+  </div>
+</article>
+
+{# ── Processing state ──────────────────────────────────────────────── #}
+{% else %}
+<article class="panel">
+  <div class="empty-state">
+    <h2><span class="spinner"></span>Processing...</h2>
+    <p>Your session is being evaluated. Refresh in a moment.</p>
+  </div>
+</article>
+{% endif %}
+
+{% endblock %}

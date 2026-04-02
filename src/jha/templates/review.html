@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% set active_tab = "review" %}
+
+{% block title %}Session Review{% endblock %}
+
+{% block content %}
+
+{% if not review %}
+<article class="panel">
+  <div class="empty-state">
+    <h2>No completed sessions yet</h2>
+    <p>Run your first coach session to see action items and gap analysis here.</p>
+    <a href="/" class="cta">Start a Coach Session</a>
+  </div>
+</article>
+
+{% else %}
+<article class="panel">
+  <h2>Session Review</h2>
+  <p class="muted"><span class="k">2 actions only</span>. Each action has clear done criteria.</p>
+
+  <div class="card-list" style="margin-top: var(--gap-3);">
+
+    {# ── Action items ──────────────────────────────────────────────── #}
+    {% for item in review.action_items %}
+    <div class="item">
+      <div class="item-head">
+        <h3>{{ "OA Action" if item.lane == "oa" else "Scenario Action" }}</h3>
+        <span class="badge">{{ "Execution" if item.lane == "oa" else "Judgment" }}</span>
+      </div>
+      <p class="target"><span class="k">Task:</span> {{ item.task }}</p>
+      <p class="target"><span class="k-ok">Done:</span> {{ item.done_criteria }}</p>
+      {% if item.estimated_minutes %}
+      <p class="purpose">Estimated: {{ item.estimated_minutes }} min</p>
+      {% endif %}
+      {% if item.artifact_expected %}
+      <p class="purpose">Artifact: {{ item.artifact_expected }}</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    {# ── Gap card ──────────────────────────────────────────────────── #}
+    {% if review.gap_card %}
+    <div class="item">
+      <div class="item-head">
+        <h3>Gap Card</h3>
+        <span class="badge">Signal</span>
+      </div>
+      <p class="purpose">{{ review.gap_card.summary }}</p>
+
+      {% if review.gap_card.oa_mistakes %}
+      <p class="target" style="margin-top: var(--gap-1);">
+        <span class="k-warn">OA mistakes:</span>
+        {% for m in review.gap_card.oa_mistakes %}
+          {{ m.category | replace('_', ' ') }}{% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </p>
+      {% endif %}
+
+      {% set rubric = review.gap_card.scenario_rubric %}
+      {% if rubric %}
+      <div class="rubric-grid" style="margin-top: var(--gap-2);">
+        {% for dim_key, dim_label in [("problem_framing", "Problem Framing"), ("tradeoff_reasoning", "Tradeoff Reasoning"), ("prod_constraints", "Prod Constraints"), ("verification_plan", "Verification Plan")] %}
+        {% set val = rubric[dim_key] | default(0) | float %}
+        <div class="rubric-item">
+          <div class="rubric-label">{{ dim_label }}</div>
+          <div class="rubric-score {% if val >= 0.7 %}score-high{% elif val >= 0.4 %}score-mid{% else %}score-low{% endif %}">
+            {{ "%.0f" | format(val * 100) }}%
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+
+  {# ── Evaluation details ────────────────────────────────────────── #}
+  {% if review.oa_evaluation %}
+  <div class="item" style="margin-top: var(--gap-2);">
+    <div class="item-head">
+      <h3>OA Evaluation Detail</h3>
+      <span class="badge">{{ "%.0f" | format(review.oa_evaluation.score * 100) }}%</span>
+    </div>
+    <p class="target"><span class="k">Approach:</span> {{ review.oa_evaluation.approach_quality }}</p>
+    <p class="target"><span class="k-ok">Correctness:</span> {{ review.oa_evaluation.correctness }}</p>
+    <p class="target"><span class="muted">Time: {{ review.oa_evaluation.time_complexity }} / Space: {{ review.oa_evaluation.space_complexity }}</span></p>
+    <p class="purpose" style="margin-top: 8px;">{{ review.oa_evaluation.feedback }}</p>
+  </div>
+  {% endif %}
+
+  {% if review.scenario_evaluation %}
+  <div class="item" style="margin-top: var(--gap-2);">
+    <div class="item-head">
+      <h3>Scenario Evaluation Detail</h3>
+      <span class="badge">
+        {% set avg = (review.scenario_evaluation.problem_framing + review.scenario_evaluation.tradeoff_reasoning + review.scenario_evaluation.prod_constraints + review.scenario_evaluation.verification_plan) / 4 %}
+        {{ "%.0f" | format(avg * 100) }}%
+      </span>
+    </div>
+    {% if review.scenario_evaluation.strengths %}
+    <p class="target"><span class="k-ok">Strengths:</span> {{ review.scenario_evaluation.strengths | join(', ') }}</p>
+    {% endif %}
+    {% if review.scenario_evaluation.gaps %}
+    <p class="target"><span class="k-warn">Gaps:</span> {{ review.scenario_evaluation.gaps | join(', ') }}</p>
+    {% endif %}
+    <p class="purpose" style="margin-top: 8px;">{{ review.scenario_evaluation.feedback }}</p>
+  </div>
+  {% endif %}
+
+  <div style="margin-top: var(--gap-3); display: flex; gap: var(--gap-2); flex-wrap: wrap;">
+    <form method="post" action="/session/start">
+      <button type="submit" class="cta">Start Next Focused Session</button>
+    </form>
+  </div>
+</article>
+{% endif %}
+
+{% endblock %}

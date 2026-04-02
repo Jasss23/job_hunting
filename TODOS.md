@@ -67,3 +67,62 @@ User controls when/if to share.
 the shareable link much easier. v3 is really "add a public endpoint to the v2 web UI."
 
 **Depends on:** v1 shipped, v2 web UI built.
+
+---
+
+## v2: Align roadmap wording with approved web coach
+
+**What:** Update `TODOS.md` v2 framing to match the approved v2 direction:
+web-first AI coach (non-tracker), dual-lane OA + real-world AI/MLE scenario flow.
+Keep interview simulator and company-bank items as later increments, not the default v2 definition.
+
+**Why:** Current TODO wording can pull implementation toward a different milestone than
+the approved design, which creates roadmap drift and wasted cycles.
+
+**Pros:** Shared understanding across sessions; reduces conflicting execution decisions.
+
+**Cons:** Documentation-only task, no immediate product feature.
+
+**Context:** Approved design source of truth:
+`~/.gstack/projects/job_hunting/jiashunpang-main-design-20260402-223021.md`.
+This TODO keeps docs aligned with that approved plan.
+
+**Depends on:** None.
+
+---
+
+## v2.5: Centralize OA/rubric taxonomy module
+
+**What:** Add one taxonomy module for OA mistake categories and scenario rubric keys
+(constants/enums + validators), replacing free-form strings across prompts, persistence, and review rendering.
+
+**Why:** Free-form categories are fast initially but create data fragmentation as KB grows.
+Central taxonomy makes scoring/history consistent and easier to maintain.
+
+**Pros:** Stronger DRY, cleaner analytics, fewer migration surprises later.
+
+**Cons:** Adds schema discipline and may require small migration/update work.
+
+**Context:** Deferred during plan-eng-review to keep Phase A moving. Best scheduled right
+after initial web flow is stable.
+
+**Depends on:** Phase A persistence model and session review flow in place.
+
+---
+
+## v2.5: Model provider abstraction for lane-specific tuning
+
+**What:** Introduce a provider interface for model calls so OA lane and scenario lane can
+evolve prompts/models independently while keeping orchestration unchanged.
+
+**Why:** Current codepath is Anthropic-specific in `src/jha/nodes.py`. Abstraction lowers
+lock-in and improves testing/mocking flexibility.
+
+**Pros:** Better extensibility, cleaner tests, safer future model experimentation.
+
+**Cons:** Can be over-engineering if project stays single-provider long-term.
+
+**Context:** Captured from plan-eng-review outside-voice challenge as a deferred
+architecture hardening item, not a Phase A blocker.
+
+**Depends on:** Shared orchestration service extraction and stable Phase A flow.

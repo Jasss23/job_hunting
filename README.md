@@ -1,7 +1,9 @@
 # Job Hunting Assistant
 
-AI engineering knowledge + practice engine. A LangGraph-based CLI tool for daily
-study sessions covering the core concepts tested in AI engineer interviews.
+AI coaching engine for AI Engineer / MLE job preparation. Two modes:
+
+- **CLI** — concept-by-concept study sessions (11 AI/ML concepts, spaced repetition)
+- **Web Coach** — dual-lane sessions: LeetCode OA practice + real-world AI/MLE scenario judgment, with AI evaluation, action items, and gap analysis
 
 ## Quick Start
 
@@ -12,7 +14,24 @@ pip install -e ".[dev]"
 
 cp .env.example .env
 # Edit .env and add your ANTHROPIC_API_KEY
+```
 
+### Web Coach (recommended)
+
+```bash
+jha web                      # start at http://127.0.0.1:8000
+jha web --port 3000          # custom port
+jha web --reload             # auto-reload during development
+```
+
+The web coach walks you through:
+1. **OA lane** — solve a LeetCode easy/medium problem (20 seeded questions covering arrays, DP, graphs, trees, design)
+2. **Scenario lane** — defend a real-world AI/MLE tradeoff (7 seeded scenarios: model serving, RAG, A/B testing, drift debugging, etc.)
+3. **Review** — AI-generated action items (exactly 2) with done criteria + gap card with rubric scores
+
+### CLI
+
+```bash
 jha init          # create DB, seed concepts, calibrate starting scores
 jha study         # start a study session (5 concepts, then gap summary)
 jha status        # show your current knowledge scores

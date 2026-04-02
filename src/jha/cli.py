@@ -182,5 +182,17 @@ def study():
             conn.close()
 
 
+@main.command()
+@click.option("--host", default="127.0.0.1", help="Bind address")
+@click.option("--port", default=8000, type=int, help="Port number")
+@click.option("--reload", is_flag=True, help="Auto-reload on code changes")
+def web(host: str, port: int, reload: bool):
+    """Start the web coach UI (FastAPI + Uvicorn)."""
+    import uvicorn
+
+    console.print(f"\n[bold cyan]Starting web coach at http://{host}:{port}[/bold cyan]\n")
+    uvicorn.run("jha.web_app:app", host=host, port=port, reload=reload)
+
+
 if __name__ == "__main__":
     main()
